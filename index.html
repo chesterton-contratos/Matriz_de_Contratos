@@ -364,7 +364,12 @@ body{background:var(--off);color:var(--text);font-family:'Inter',sans-serif;font
 .row-hidden{display:none!important}
 
 /* Contract highlight when filtered */
-.col-highlighted{background:rgba(30,95,168,.05)!important}
+.col-highlighted{
+  background:rgba(30,95,168,.09)!important;
+  border-left:1px solid rgba(30,95,168,.18)!important;
+  border-right:1px solid rgba(30,95,168,.18)!important;
+  transition:background .2s;
+}
 
 /* Responsive table scroll */
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -872,15 +877,26 @@ function update(){
   // Update column highlights
   var liveContractsFull = getLiveContracts(visRows);
   CONTRACTS.forEach(function(_, ci){
+    var isActive = activeContracts.size > 0 && activeContracts.has(ci);
+
+    // Header
     var hd = document.getElementById('colHead-'+ci);
     if(hd){
-      if(activeContracts.size>0 && activeContracts.has(ci)){
+      if(isActive){
         hd.style.background = '#1E3A6E';
         hd.style.borderBottom = '3px solid #E8B000';
+        hd.style.boxShadow = 'inset 0 -3px 0 #E8B000';
       } else {
         hd.style.background = '';
         hd.style.borderBottom = '';
+        hd.style.boxShadow = '';
       }
+    }
+
+    // Body cells — highlight the entire column
+    for(var ri = 0; ri < ROWS.length; ri++){
+      var cell = document.getElementById('cell-'+ri+'-'+ci);
+      if(cell) cell.classList.toggle('col-highlighted', isActive);
     }
   });
 
